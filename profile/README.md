@@ -1,3 +1,5 @@
+**Archived.** This is the bachelor thesis version of the module. Development continues at [Karilla/zephyr-nanostack](https://github.com/Karilla/zephyr-nanostack).
+
 # Portage de la Nanostack (Wi-SUN) sur Zephyr RTOS
 
 Travail de Bachelor de **Benoît Delay**. HEIG-VD, département TIC, filière Informatique et systèmes de communication, orientation Informatique embarquée, 2025-26. Travail encadré par le Prof. Pierre Favrat.
