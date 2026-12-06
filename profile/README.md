@@ -10,42 +10,53 @@ Ce projet porte la Nanostack sous **Zephyr RTOS**, pour offrir une base Wi-SUN o
 
 - **module Zephyr externe** : la Nanostack s'intègre à n'importe quelle application Zephyr ;
 - **couche d'adaptation système** : timers, sections critiques, aléa et boucle d'événements réimplémentés avec les primitives Zephyr ;
-- **ponts logiciels L2** (Ethernet et radio IEEE 802.15.4 sub-GHz) : ils relient la Nanostack aux pilotes Zephyr existants sans les modifier ;
-- **sécurité** : authentification EAP-TLS et chiffrement de liaison via Mbed TLS.
+- **ponts logiciels L2** (Ethernet et radio IEEE 802.15.4 sub-GHz) : ils relient la Nanostack aux pilotes Zephyr existants ;
+- **sécurité** : authentification EAP-TLS et chiffrement de liaison via une instance Mbed TLS 3.6 embarquée ;
+- **logs** : les traces de la pile passent par le système de logs de Zephyr.
 
 ## Dépôts
 
 | Dépôt | Contenu |
 |---|---|
 | [**zephyr-nanostack**](https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-nanostack) | Le module Zephyr : sources Nanostack, couche d'adaptation, ponts Ethernet et radio |
-| [**applications**](https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-first-step) | Applications de test : validation Ethernet, routeur de bordure Wi-SUN et nœud Wi-SUN |
+| [**zephyr-first-step**](https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-first-step) | Applications de test (Ethernet, routeur de bordure et nœud Wi-SUN), manifeste west et correctifs Zephyr |
 | [**Rapport**](https://github.com/Travail-de-Bachelor-Delay-Benoit/Rapport) | Rapport du TB et affiche (Typst) |
 
 ## Résultats
 
 | Scénario | Matériel | État |
 |---|---|---|
-| Pont Ethernet : SLAAC, ping6, serveur TCP | STM32F769I-DISCO | Validé, latence moyenne 0.68 ms |
-| Pont radio : échange de trames TX/RX | 2 × TI LP-CC1352P7 | Validé |
-| Réseau Wi-SUN complet (routeur de bordure + nœud) | 2 × TI LP-CC1352P7 | En cours de validation |
+| Pont Ethernet : SLAAC, ping6, serveur TCP | STM32F769I-DISCO | ✅ Validé, latence moyenne 0.68 ms |
+| Pont radio : échange de trames TX/RX | 2 × TI LP-CC1352P7 | ✅ Validé |
+| Réseau Wi-SUN complet : authentification EAP-TLS, 4-way handshake, routage RPL, UDP | 2 × TI LP-CC1352P7 (routeur de bordure + nœud) | ✅ Validé : join complet, 32 échanges UDP sur 32, aller-retour moyen de 41 ms |
 
-**Limitation connue** : le pilote radio Zephyr des TI CC13xx ne gère que le canal 0 (868.3 MHz) de la bande européenne. Le réseau fonctionne donc sur un canal fixe, sans saut de fréquence.
+Le réseau Wi-SUN nécessite trois correctifs du pilote radio et de la couche L2 IEEE 802.15.4 de Zephyr. Ils sont fournis sous forme de patchs dans [zephyr-first-step](https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-first-step) :
+- commutateur d'antenne ;
+- trames jusqu'à 2047 octets ;
+- récupération des buffers de réception.
+
+## Limitations connues
+
+- **Canal unique** : le pilote radio Zephyr des TI CC13xx ne calcule que la fréquence du canal 0. Le réseau fonctionne donc sur un canal fixe, **sans saut de fréquence**, et n'est pas conforme à Wi-SUN FAN.
+- **Fréquence** : les cartes de test (LP-CC1352P7-4) sont adaptées pour 433 MHz. La validation a été faite à 433,92 MHz. Pour la bande européenne 868 MHz, il faut des LP-CC1352P7-1.
+- **Certificats de test publics** : ils ne doivent pas être utilisés en production.
 
 ## Démarrage rapide
 
 ```sh
-git clone https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-nanostack.git
-git clone https://github.com/Travail-de-Bachelor-Delay-Benoit/applications.git
+west init -m https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-first-step --mr master nanostack-ws
+cd nanostack-ws
+west update
+git -C zephyr apply ../zephyr-first-step/patches/zephyr/*.patch
 
-cd applications
-west build -b cc1352p7_lp app_border_router -d app_border_router/build
-west flash -d app_border_router/build
+west build -b cc1352p7_lp zephyr-first-step/app_border_router -d build/br
+west flash -d build/br
 ```
 
 Les instructions détaillées se trouvent dans le README de chaque dépôt.
 
 ## Perspectives
 
-- Corriger le pilote IEEE 802.15.4 des CC13xx dans Zephyr, pour prendre en charge les 35 canaux européens et réactiver le saut de fréquence (FHSS).
+- Proposer les correctifs du pilote IEEE 802.15.4 des CC13xx à Zephyr, puis y ajouter la gestion des 35 canaux européens pour réactiver le saut de fréquence (FHSS).
 - Intégrer la pile aux sockets BSD de Zephyr via le *socket offloading*.
 - Faire des mesures de performance et de consommation sur un réseau maillé multi-sauts.
