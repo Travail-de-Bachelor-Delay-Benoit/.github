@@ -16,11 +16,20 @@ Ce projet porte la Nanostack sous **Zephyr RTOS**, pour offrir une base Wi-SUN o
 
 ## Dépôts
 
+Le développement continue sur le compte de l'auteur :
+
 | Dépôt | Contenu |
 |---|---|
-| [**zephyr-nanostack**](https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-nanostack) | Le module Zephyr : sources Nanostack, couche d'adaptation, ponts Ethernet et radio |
-| [**zephyr-first-step**](https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-first-step) | Applications de test (Ethernet, routeur de bordure et nœud Wi-SUN), manifeste west et correctifs Zephyr |
-| [**Rapport**](https://github.com/Travail-de-Bachelor-Delay-Benoit/Rapport) | Rapport du TB et affiche (Typst) |
+| [**zephyr-nanostack**](https://github.com/Karilla/zephyr-nanostack) | Le module Zephyr : sources Nanostack, couche d'adaptation, ponts Ethernet et radio |
+| [**zephyr-nanostack-sample**](https://github.com/Karilla/zephyr-nanostack-sample) | Application Wi-SUN prête à cloner : routeur de bordure et nœud |
+
+Archives du TB (lecture seule) :
+
+| Dépôt | Contenu |
+|---|---|
+| [zephyr-nanostack](https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-nanostack) | Le module, version du TB |
+| [zephyr-first-step](https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-first-step) | Applications de test du rapport |
+| [Rapport](https://github.com/Travail-de-Bachelor-Delay-Benoit/Rapport) | Rapport du TB et affiche (Typst) |
 
 ## Résultats
 
